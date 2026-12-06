@@ -6,6 +6,37 @@
 <title>Thai alphabet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  // Apply the saved Thai font before first paint to avoid a flash of the default.
+  window.THAI_FONTS = [
+    { name: 'Noto Sans Thai', label: 'Modern (loopless)' },
+    { name: 'Noto Sans Thai Looped', label: 'Looped' },
+    { name: 'Noto Serif Thai', label: 'Serif' },
+    { name: 'Sarabun', label: 'Sarabun (textbook)' },
+    { name: 'Kanit', label: 'Kanit (headline)' },
+    { name: 'Mitr', label: 'Mitr (rounded)' },
+    { name: 'Chakra Petch', label: 'Chakra Petch (square)' },
+    { name: 'Itim', label: 'Itim (handwritten)' },
+    { name: 'Charm', label: 'Charm (calligraphy)' },
+  ];
+  window.loadThaiFont = function (name) {
+    if (name === 'Noto Sans Thai') return;
+    const id = 'font-' + name.replaceAll(' ', '-');
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?family=${name.replaceAll(' ', '+')}:wght@400;600&display=swap`;
+    document.head.appendChild(link);
+  };
+  (function () {
+    const saved = localStorage.getItem('thaiFont');
+    if (saved && THAI_FONTS.some(f => f.name === saved)) {
+      loadThaiFont(saved);
+      document.documentElement.style.setProperty('--thai-font', `"${saved}"`);
+    }
+  })();
+</script>
 <style>
   :root {
     --bg: #f6f5f2;
@@ -21,6 +52,7 @@
     --long: #2a8c9c;
     --band-top: .38em;
     --band-bottom: .98em;
+    --thai-font: "Noto Sans Thai";
   }
   * { box-sizing: border-box; }
   body {
@@ -86,9 +118,11 @@
     height: 4px;
     background: var(--accent);
   }
-  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+  @media (hover: hover) {
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+  }
   .letter {
-    font-family: "Noto Sans Thai", sans-serif;
+    font-family: var(--thai-font), "Noto Sans Thai", sans-serif;
     font-size: 52px;
     line-height: 1.3;
     font-weight: 400;
@@ -148,10 +182,13 @@
   body.no-hints .card { --accent: #6e6e73 !important; }
   body.no-hints .hint,
   body.no-hints .word,
-  body.no-hints .meta > div { display: none; }
-  body.no-hints .meta { justify-content: center; }
+  body.no-hints .meta > div,
+  body.no-hints .final > div { display: none; }
+  body.no-hints .final.none { visibility: hidden; }
+  body.no-hints .meta,
+  body.no-hints .final { justify-content: center; }
   .word {
-    font-family: "Noto Sans Thai", sans-serif;
+    font-family: var(--thai-font), "Noto Sans Thai", sans-serif;
     text-align: center;
     font-size: 15px;
     color: var(--ink);
@@ -184,13 +221,60 @@
     transition: transform .1s;
   }
   .play:active { transform: scale(.92); }
+  .play.small {
+    width: 28px;
+    height: 28px;
+    background: none;
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .play.small svg { width: 11px; height: 11px; }
+  .final {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+    min-height: 39px;
+  }
+  .final .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .final .tag { font-family: var(--thai-font), "Noto Sans Thai", Inter, sans-serif; }
+  .final.none .label { font-weight: 500; }
+  .card.playing-final .play.small { animation: pulse 1s infinite; }
+  .card.playing-final .play:not(.small) { animation: none; }
   .play svg { width: 14px; height: 14px; }
-  .card.playing .play { animation: pulse 1s infinite; }
+  .card.playing .play:not(.small) { animation: pulse 1s infinite; }
   @keyframes pulse {
     0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); }
     100% { box-shadow: 0 0 0 10px transparent; }
   }
   .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .font-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 13px Inter, sans-serif;
+  }
+  .font-picker select {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1px solid var(--line);
+    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%238a8a8e' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center / 12px;
+    border-radius: 999px;
+    padding: 6px 30px 6px 14px;
+    font: 500 13px Inter, sans-serif;
+    color: var(--ink);
+    cursor: pointer;
+    max-width: 100%;
+  }
   .legend span::before {
     content: "";
     display: inline-block;
@@ -199,6 +283,37 @@
     border-radius: 50%;
     background: var(--c);
     margin-right: 6px;
+  }
+
+  @media (max-width: 640px) {
+    header { padding: 12px 16px; gap: 10px; }
+    .controls { width: 100%; gap: 10px 14px; justify-content: space-between; }
+    .font-picker { flex: 1; min-width: 0; }
+    .font-picker select { flex: 1; min-width: 0; }
+    nav {
+      order: 3;
+      width: calc(100% + 32px);
+      margin: 0 -16px;
+      padding: 0 16px 2px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    nav button { flex: none; }
+    main { padding: 8px 12px 60px; }
+    section { margin-top: 24px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .card { padding: 12px 10px 10px; border-radius: 12px; }
+    .letter { font-size: 44px; min-height: 58px; }
+    .letter.long-text { font-size: 26px; }
+    .word { font-size: 14px; }
+    .meta { margin-top: 10px; }
+    .legend { gap: 10px; }
+  }
+  @media (max-width: 340px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .play { width: 30px; height: 30px; }
   }
 </style>
 </head>
@@ -209,6 +324,10 @@
     <span class="count" id="count"></span>
   </div>
   <div class="controls">
+    <label class="font-picker">
+      <span>Font</span>
+      <select id="font"></select>
+    </label>
     <button class="toggle" id="hints" role="switch" aria-checked="true">
       <span class="switch"></span>Hints
     </button>
@@ -221,7 +340,6 @@
 <script>
 const SECTIONS = [
   { kind: 'consonant', title: 'Consonants' },
-  { kind: 'final', title: 'Final sounds' },
   { kind: 'vowel', title: 'Vowels' },
   { kind: 'special', title: 'Special' },
 ];
@@ -233,18 +351,25 @@ const ACCENT = {
   'Short': 'var(--short)',
   'Long': 'var(--long)',
 };
+// Map each consonant to the final-sound group it belongs to (แม่กก, แม่กด, ...).
+const FINAL_BY_LETTER = {};
+for (const f of SOUNDS.filter(s => s.kind === 'final')) {
+  for (const letter of f.letter.split(/[\s,]+/).filter(Boolean)) FINAL_BY_LETTER[letter] = f;
+}
 const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
 
 const audio = new Audio();
 let playingCard = null;
 audio.addEventListener('ended', () => playingCard?.classList.remove('playing'));
 
-function play(sound, card) {
-  playingCard?.classList.remove('playing');
+audio.addEventListener('ended', () => playingCard?.classList.remove('playing-final'));
+
+function play(sound, card, isFinal = false) {
+  playingCard?.classList.remove('playing', 'playing-final');
   audio.src = sound.file;
   audio.play();
   playingCard = card;
-  card.classList.add('playing');
+  card.classList.add(isFinal ? 'playing-final' : 'playing');
 }
 
 // Browsers paint a combining vowel mark in its base letter's colour, so greying
@@ -263,11 +388,15 @@ function placeholderHtml(letter) {
   </span>`;
 }
 
+function currentFont() {
+  return localStorage.getItem('thaiFont') || 'Noto Sans Thai';
+}
+
 function measurePlaceholderBand() {
   const fontSize = 100;
   const lineHeight = 1.3;
   const ctx = document.createElement('canvas').getContext('2d');
-  ctx.font = `${fontSize}px "Noto Sans Thai"`;
+  ctx.font = `${fontSize}px "${currentFont()}", "Noto Sans Thai"`;
   const m = ctx.measureText('อ');
   const halfLeading = (lineHeight * fontSize - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
   const baseline = halfLeading + m.fontBoundingBoxAscent;
@@ -277,16 +406,42 @@ function measurePlaceholderBand() {
   document.documentElement.style.setProperty('--band-top', `${top}em`);
   document.documentElement.style.setProperty('--band-bottom', `${bottom}em`);
 }
-document.fonts.load('100px "Noto Sans Thai"', 'อ').then(measurePlaceholderBand);
+function loadAndMeasure() {
+  const font = currentFont();
+  // The stylesheet for a newly picked font may still be loading; retry until the face is known.
+  let tries = 0;
+  (function attempt() {
+    document.fonts.load(`100px "${font}"`, 'อ').then(faces => {
+      if (font !== currentFont()) return;
+      if (!faces.length && tries++ < 20) return setTimeout(attempt, 150);
+      measurePlaceholderBand();
+    });
+  })();
+}
+loadAndMeasure();
 
 function renderCard(sound) {
   const card = document.createElement('div');
   card.className = 'card';
   card.style.setProperty('--accent', ACCENT[sound.group] || 'var(--ink)');
-  const letter = sound.kind === 'final' ? sound.group : sound.letter;
+  const letter = sound.letter;
   const isVowel = sound.kind === 'vowel' || sound.kind === 'special';
   const letterHtml = isVowel ? placeholderHtml(letter) : letter;
-  const tag = sound.kind === 'final' ? sound.letter.replaceAll(',', ' ') : sound.group;
+  const tag = sound.group;
+  let finalHtml = '';
+  const final = sound.kind === 'consonant' ? FINAL_BY_LETTER[letter] : null;
+  if (sound.kind === 'consonant') {
+    finalHtml = final ? `
+    <div class="final">
+      <div>
+        <div class="label">Final</div>
+        <div class="roman">-${final.roman.toLowerCase()} <span class="ipa">/${final.ipa}/</span></div>
+        <div class="tag">${final.group} · ${final.word}</div>
+      </div>
+      <button class="play small" aria-label="Play final sound of ${letter}">${PLAY_ICON}</button>
+    </div>` : `
+    <div class="final none"><div class="label">Not used as final</div></div>`;
+  }
   card.innerHTML = `
     <div class="letter ${letter.length > 3 ? 'long-text' : ''}">${letterHtml}</div>
     <div class="word">${sound.word}</div>
@@ -296,8 +451,9 @@ function renderCard(sound) {
         <div class="tag">${tag}</div>
       </div>
       <button class="play" aria-label="Play ${letter}">${PLAY_ICON}</button>
-    </div>`;
-  card.querySelector('.play').addEventListener('click', () => play(sound, card));
+    </div>${finalHtml}`;
+  card.querySelector('.play:not(.small)').addEventListener('click', () => play(sound, card));
+  card.querySelector('.play.small')?.addEventListener('click', () => play(final, card, true));
   return card;
 }
 
@@ -338,6 +494,22 @@ function setHints(on) {
 }
 hintsToggle.addEventListener('click', () => setHints(hintsToggle.getAttribute('aria-checked') !== 'true'));
 setHints(localStorage.getItem('showHints') !== 'false');
+
+const fontSelect = document.getElementById('font');
+for (const f of THAI_FONTS) {
+  const opt = document.createElement('option');
+  opt.value = f.name;
+  opt.textContent = f.label;
+  fontSelect.appendChild(opt);
+}
+fontSelect.value = currentFont();
+fontSelect.addEventListener('change', () => {
+  const name = fontSelect.value;
+  loadThaiFont(name);
+  localStorage.setItem('thaiFont', name);
+  document.documentElement.style.setProperty('--thai-font', `"${name}"`);
+  loadAndMeasure();
+});
 
 const filters = document.getElementById('filters');
 [['all', 'All'], ...SECTIONS.map(s => [s.kind, s.title])].forEach(([key, label], i) => {
