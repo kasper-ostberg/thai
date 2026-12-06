@@ -684,7 +684,7 @@ const SOUNDS = [
   "file": "vowels/24-อัว-นวด.mp3"
  },
  {
-  "kind": "glide",
+  "kind": "special",
   "letter": "ไอ",
   "word": "ไม่",
   "roman": "ai",
@@ -693,7 +693,7 @@ const SOUNDS = [
   "file": "vowels/glides/25-ไอ-ไม่.mp3"
  },
  {
-  "kind": "glide",
+  "kind": "special",
   "letter": "ใอ",
   "word": "ใย",
   "roman": "ai",
@@ -702,7 +702,7 @@ const SOUNDS = [
   "file": "vowels/glides/26-ใอ-ใย.mp3"
  },
  {
-  "kind": "glide",
+  "kind": "special",
   "letter": "อัย",
   "word": "วัย",
   "roman": "ai",
@@ -711,25 +711,7 @@ const SOUNDS = [
   "file": "vowels/glides/27-อัย-วัย.mp3"
  },
  {
-  "kind": "glide",
-  "letter": "อาย",
-  "word": "หาย",
-  "roman": "aai",
-  "ipa": "aːj",
-  "group": "Long",
-  "file": "vowels/glides/28-อาย-หาย.mp3"
- },
- {
-  "kind": "glide",
-  "letter": "ออย",
-  "word": "ซอย",
-  "roman": "aawy",
-  "ipa": "ɔːj",
-  "group": "Long",
-  "file": "vowels/glides/29-ออย-ซอย.mp3"
- },
- {
-  "kind": "glide",
+  "kind": "special",
   "letter": "อ็อย",
   "word": "ผล็อย",
   "roman": "awy",
@@ -738,43 +720,7 @@ const SOUNDS = [
   "file": "vowels/glides/30-อ็อย-ผล็อย.mp3"
  },
  {
-  "kind": "glide",
-  "letter": "เอย",
-  "word": "เลย",
-  "roman": "eeuy",
-  "ipa": "ɤːj",
-  "group": "Long",
-  "file": "vowels/glides/31-เอย-เลย.mp3"
- },
- {
-  "kind": "glide",
-  "letter": "โอย",
-  "word": "โดย",
-  "roman": "ooy",
-  "ipa": "oːj",
-  "group": "Long",
-  "file": "vowels/glides/32-โอย-โดย.mp3"
- },
- {
-  "kind": "glide",
-  "letter": "อุย",
-  "word": "ทุย",
-  "roman": "uy",
-  "ipa": "uj",
-  "group": "Short",
-  "file": "vowels/glides/33-อุย-ทุย.mp3"
- },
- {
-  "kind": "glide",
-  "letter": "เอือย",
-  "word": "เหนื่อย",
-  "roman": "euuay",
-  "ipa": "ɯa̯j",
-  "group": "",
-  "file": "vowels/glides/34-เอือย-เหนื่อย.mp3"
- },
- {
-  "kind": "glide",
+  "kind": "special",
   "letter": "อวย",
   "word": "สวย",
   "roman": "uay",
@@ -783,7 +729,7 @@ const SOUNDS = [
   "file": "vowels/glides/35-อวย-สวย.mp3"
  },
  {
-  "kind": "glide",
+  "kind": "special",
   "letter": "เอา",
   "word": "เรา",
   "roman": "ao",
@@ -792,25 +738,7 @@ const SOUNDS = [
   "file": "vowels/glides/36-เอา-เรา.mp3"
  },
  {
-  "kind": "glide",
-  "letter": "อาว",
-  "word": "ขาว",
-  "roman": "aao",
-  "ipa": "aːw",
-  "group": "Long",
-  "file": "vowels/glides/37-อาว-ขาว.mp3"
- },
- {
-  "kind": "glide",
-  "letter": "แอว",
-  "word": "แมว",
-  "roman": "aaeo",
-  "ipa": "ɛːw",
-  "group": "Long",
-  "file": "vowels/glides/38-แอว-แมว.mp3"
- },
- {
-  "kind": "glide",
+  "kind": "special",
   "letter": "เอ็ว",
   "word": "เร็ว",
   "roman": "eo",
@@ -819,34 +747,7 @@ const SOUNDS = [
   "file": "vowels/glides/39-เอ็ว-เร็ว.mp3"
  },
  {
-  "kind": "glide",
-  "letter": "เอว",
-  "word": "เอว",
-  "roman": "aayo",
-  "ipa": "eːw",
-  "group": "Long",
-  "file": "vowels/glides/40-เอว-เอว.mp3"
- },
- {
-  "kind": "glide",
-  "letter": "อิว",
-  "word": "หิว",
-  "roman": "iu",
-  "ipa": "iw",
-  "group": "Short",
-  "file": "vowels/glides/41-อิว-หิว.mp3"
- },
- {
-  "kind": "glide",
-  "letter": "เอียว",
-  "word": "เขียว",
-  "roman": "iaao",
-  "ipa": "ia̯w",
-  "group": "Long",
-  "file": "vowels/glides/42-เอียว-เขียว.mp3"
- },
- {
-  "kind": "glide",
+  "kind": "special",
   "letter": "อำ",
   "word": "ทำ",
   "roman": "am",

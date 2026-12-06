@@ -223,7 +223,7 @@ const SECTIONS = [
   { kind: 'consonant', title: 'Consonants' },
   { kind: 'final', title: 'Final sounds' },
   { kind: 'vowel', title: 'Vowels' },
-  { kind: 'glide', title: 'Diphthongs & glides' },
+  { kind: 'special', title: 'Special' },
 ];
 const ACCENT = {
   'Middle': 'var(--middle)',
@@ -284,7 +284,7 @@ function renderCard(sound) {
   card.className = 'card';
   card.style.setProperty('--accent', ACCENT[sound.group] || 'var(--ink)');
   const letter = sound.kind === 'final' ? sound.group : sound.letter;
-  const isVowel = sound.kind === 'vowel' || sound.kind === 'glide';
+  const isVowel = sound.kind === 'vowel' || sound.kind === 'special';
   const letterHtml = isVowel ? placeholderHtml(letter) : letter;
   const tag = sound.kind === 'final' ? sound.letter.replaceAll(',', ' ') : sound.group;
   card.innerHTML = `
