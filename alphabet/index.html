@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thai alphabet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --card: #fff;
+    --ink: #1d1d1f;
+    --muted: #8a8a8e;
+    --line: #e7e5e0;
+    --middle: #2f7d5b;
+    --high: #c0533a;
+    --low-paired: #3866b8;
+    --low-unpaired: #8a5ab8;
+    --short: #d08a1e;
+    --long: #2a8c9c;
+    --band-top: .38em;
+    --band-bottom: .98em;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: rgba(246, 245, 242, .9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav button {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: 500 13px Inter, sans-serif;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  nav button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 32px 80px; }
+  section { margin-top: 32px; }
+  h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 0 0 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 16px 14px;
+    overflow: hidden;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: var(--accent);
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+  .letter {
+    font-family: "Noto Sans Thai", sans-serif;
+    font-size: 52px;
+    line-height: 1.3;
+    font-weight: 400;
+    text-align: center;
+    margin: 6px 0 2px;
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .letter.long-text { font-size: 30px; }
+  .placeholder { color: #cfccc5; }
+  .glyph { display: inline-grid; }
+  .glyph > span { grid-area: 1 / 1; }
+  .glyph .marks {
+    color: transparent;
+    -webkit-mask-image: linear-gradient(to bottom, #000 var(--band-top), transparent var(--band-top), transparent var(--band-bottom), #000 var(--band-bottom));
+    mask-image: linear-gradient(to bottom, #000 var(--band-top), transparent var(--band-top), transparent var(--band-bottom), #000 var(--band-bottom));
+  }
+  .glyph .marks .ink { color: var(--ink); }
+  .title { display: flex; align-items: baseline; gap: 12px; }
+  .count { font-size: 13px; color: var(--muted); }
+  .controls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 13px Inter, sans-serif;
+    color: var(--ink);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .switch {
+    width: 34px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--line);
+    position: relative;
+    transition: background .2s;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.2);
+    transition: transform .2s;
+  }
+  .toggle[aria-checked="true"] .switch { background: var(--ink); }
+  .toggle[aria-checked="true"] .switch::after { transform: translateX(14px); }
+  body.no-hints .card { --accent: #6e6e73 !important; }
+  body.no-hints .hint,
+  body.no-hints .word,
+  body.no-hints .meta > div { display: none; }
+  body.no-hints .meta { justify-content: center; }
+  .word {
+    font-family: "Noto Sans Thai", sans-serif;
+    text-align: center;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    gap: 8px;
+  }
+  .roman { font-size: 13px; font-weight: 600; }
+  .ipa { font-size: 12px; color: var(--muted); }
+  .tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .play {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform .1s;
+  }
+  .play:active { transform: scale(.92); }
+  .play svg { width: 14px; height: 14px; }
+  .card.playing .play { animation: pulse 1s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+    100% { box-shadow: 0 0 0 10px transparent; }
+  }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c);
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>Thai alphabet</h1>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="controls">
+    <button class="toggle" id="hints" role="switch" aria-checked="true">
+      <span class="switch"></span>Hints
+    </button>
+    <nav id="filters"></nav>
+  </div>
+</header>
+<main id="main"></main>
+
+<script src="data.js"></script>
+<script>
+const SECTIONS = [
+  { kind: 'consonant', title: 'Consonants' },
+  { kind: 'final', title: 'Final sounds' },
+  { kind: 'vowel', title: 'Vowels' },
+  { kind: 'glide', title: 'Diphthongs & glides' },
+];
+const ACCENT = {
+  'Middle': 'var(--middle)',
+  'High': 'var(--high)',
+  'Low-paired': 'var(--low-paired)',
+  'Low-unpaired': 'var(--low-unpaired)',
+  'Short': 'var(--short)',
+  'Long': 'var(--long)',
+};
+const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
+
+const audio = new Audio();
+let playingCard = null;
+audio.addEventListener('ended', () => playingCard?.classList.remove('playing'));
+
+function play(sound, card) {
+  playingCard?.classList.remove('playing');
+  audio.src = sound.file;
+  audio.play();
+  playingCard = card;
+  card.classList.add('playing');
+}
+
+// Browsers paint a combining vowel mark in its base letter's colour, so greying
+// the placeholder อ would grey marks like ิ or ุ too. For those, an ink copy of
+// the cluster is stacked on top with the อ's own vertical band masked out.
+const MARKS_ON_PLACEHOLDER = /อ([ัิ-ฺ็-๎]+)/;
+
+function placeholderHtml(letter) {
+  const match = letter.match(MARKS_ON_PLACEHOLDER);
+  if (!match) return letter.replace('อ', '<span class="placeholder">อ</span>');
+  const before = letter.slice(0, match.index);
+  const after = letter.slice(match.index + match[0].length);
+  return `<span class="glyph">
+    <span>${before}<span class="placeholder">${match[0]}</span>${after}</span>
+    <span class="marks" aria-hidden="true">${before}<span class="ink">${match[0]}</span>${after}</span>
+  </span>`;
+}
+
+function measurePlaceholderBand() {
+  const fontSize = 100;
+  const lineHeight = 1.3;
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = `${fontSize}px "Noto Sans Thai"`;
+  const m = ctx.measureText('อ');
+  const halfLeading = (lineHeight * fontSize - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+  const baseline = halfLeading + m.fontBoundingBoxAscent;
+  const pad = 2;
+  const top = (baseline - m.actualBoundingBoxAscent) / fontSize;
+  const bottom = (baseline + m.actualBoundingBoxDescent + pad) / fontSize;
+  document.documentElement.style.setProperty('--band-top', `${top}em`);
+  document.documentElement.style.setProperty('--band-bottom', `${bottom}em`);
+}
+document.fonts.load('100px "Noto Sans Thai"', 'อ').then(measurePlaceholderBand);
+
+function renderCard(sound) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.setProperty('--accent', ACCENT[sound.group] || 'var(--ink)');
+  const letter = sound.kind === 'final' ? sound.group : sound.letter;
+  const isVowel = sound.kind === 'vowel' || sound.kind === 'glide';
+  const letterHtml = isVowel ? placeholderHtml(letter) : letter;
+  const tag = sound.kind === 'final' ? sound.letter.replaceAll(',', ' ') : sound.group;
+  card.innerHTML = `
+    <div class="letter ${letter.length > 3 ? 'long-text' : ''}">${letterHtml}</div>
+    <div class="word">${sound.word}</div>
+    <div class="meta">
+      <div>
+        <div class="roman">${sound.roman.toLowerCase()} <span class="ipa">/${sound.ipa}/</span></div>
+        <div class="tag">${tag}</div>
+      </div>
+      <button class="play" aria-label="Play ${letter}">${PLAY_ICON}</button>
+    </div>`;
+  card.querySelector('.play').addEventListener('click', () => play(sound, card));
+  return card;
+}
+
+function render(filter) {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  for (const section of SECTIONS) {
+    if (filter !== 'all' && filter !== section.kind) continue;
+    const el = document.createElement('section');
+    el.innerHTML = `<h2>${section.title}</h2>`;
+    if (section.kind === 'consonant') {
+      el.innerHTML += `<div class="legend hint">
+        <span style="--c: var(--middle)">Middle class</span>
+        <span style="--c: var(--high)">High class</span>
+        <span style="--c: var(--low-paired)">Low paired</span>
+        <span style="--c: var(--low-unpaired)">Low unpaired</span></div>`;
+    }
+    if (section.kind === 'vowel') {
+      el.innerHTML += `<div class="legend hint">
+        <span style="--c: var(--short)">Short</span>
+        <span style="--c: var(--long)">Long</span></div>`;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    SOUNDS.filter(s => s.kind === section.kind).forEach(s => grid.appendChild(renderCard(s)));
+    el.appendChild(grid);
+    main.appendChild(el);
+  }
+  const count = main.querySelectorAll('.card').length;
+  document.getElementById('count').textContent = `${count} card${count === 1 ? '' : 's'}`;
+}
+
+const hintsToggle = document.getElementById('hints');
+function setHints(on) {
+  hintsToggle.setAttribute('aria-checked', on);
+  document.body.classList.toggle('no-hints', !on);
+  localStorage.setItem('showHints', on);
+}
+hintsToggle.addEventListener('click', () => setHints(hintsToggle.getAttribute('aria-checked') !== 'true'));
+setHints(localStorage.getItem('showHints') !== 'false');
+
+const filters = document.getElementById('filters');
+[['all', 'All'], ...SECTIONS.map(s => [s.kind, s.title])].forEach(([key, label], i) => {
+  const btn = document.createElement('button');
+  btn.textContent = label;
+  if (i === 0) btn.classList.add('active');
+  btn.addEventListener('click', () => {
+    filters.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render(key);
+  });
+  filters.appendChild(btn);
+});
+render('all');
+</script>
+</body>
+</html>
