@@ -258,13 +258,13 @@
     100% { box-shadow: 0 0 0 10px transparent; }
   }
   .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
-  .font-picker {
+  .picker {
     display: flex;
     align-items: center;
     gap: 8px;
     font: 500 13px Inter, sans-serif;
   }
-  .font-picker select {
+  .picker select {
     appearance: none;
     -webkit-appearance: none;
     border: 1px solid var(--line);
@@ -289,8 +289,9 @@
   @media (max-width: 640px) {
     header { padding: 12px 16px; gap: 10px; }
     .controls { width: 100%; gap: 10px 14px; justify-content: space-between; }
-    .font-picker { flex: 1; min-width: 0; }
-    .font-picker select { flex: 1; min-width: 0; }
+    .picker { flex: 1; min-width: 0; }
+    .picker select { flex: 1; min-width: 0; }
+    .picker > span { display: none; }
     nav {
       order: 3;
       width: calc(100% + 32px);
@@ -325,9 +326,17 @@
     <span class="count" id="count"></span>
   </div>
   <div class="controls">
-    <label class="font-picker">
+    <label class="picker">
       <span>Font</span>
-      <select id="font"></select>
+      <select id="font" aria-label="Font"></select>
+    </label>
+    <label class="picker">
+      <span>Order</span>
+      <select id="order" aria-label="Order">
+        <option value="alphabetical">Alphabetical</option>
+        <option value="frequency">Most used</option>
+        <option value="random">Random</option>
+      </select>
     </label>
     <button class="toggle" id="hints" role="switch" aria-checked="true">
       <span class="switch"></span>Hints
@@ -357,6 +366,40 @@ const FINAL_BY_LETTER = {};
 for (const f of SOUNDS.filter(s => s.kind === 'final')) {
   for (const letter of f.letter.split(/[\s,]+/).filter(Boolean)) FINAL_BY_LETTER[letter] = f;
 }
+// Approximate frequency in written Thai, most common first.
+const FREQUENCY = [
+  // Consonants
+  'น', 'ร', 'ก', 'อ', 'ง', 'ม', 'ย', 'ว', 'ล', 'ท', 'ด', 'ต', 'บ', 'ส', 'ค', 'ป', 'ห', 'จ', 'พ', 'ช',
+  'ข', 'ถ', 'ผ', 'ภ', 'ศ', 'ซ', 'ฟ', 'ณ', 'ธ', 'ษ', 'ญ', 'ฐ', 'ฉ', 'ฝ', 'ฎ', 'ฏ', 'ฑ', 'ฒ', 'ฬ', 'ฮ',
+  'ฆ', 'ฌ', 'ฃ', 'ฅ',
+  // Vowels
+  'อา', 'อะ', 'เอ', 'อิ', 'อี', 'อุ', 'ออ', 'โอ', 'แอ', 'อัว', 'เอีย', 'อู', 'อื', 'อึ', 'เออ', 'โอะ',
+  'เอือ', 'เอะ', 'แอะ', 'เอาะ', 'เออะ', 'เอียะ', 'อัวะ', 'เอือะ',
+  // Special
+  'ไอ', 'อำ', 'เอา', 'ใอ', 'อวย', 'อัย', 'อ็อย', 'เอ็ว',
+];
+const FREQUENCY_RANK = Object.fromEntries(FREQUENCY.map((letter, i) => [letter, i]));
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+let currentFilter = 'all';
+let currentOrder = ['alphabetical', 'frequency', 'random'].includes(localStorage.getItem('order'))
+  ? localStorage.getItem('order') : 'alphabetical';
+
+function ordered(sounds) {
+  if (currentOrder === 'frequency') {
+    return [...sounds].sort((a, b) => (FREQUENCY_RANK[a.letter] ?? 999) - (FREQUENCY_RANK[b.letter] ?? 999));
+  }
+  if (currentOrder === 'random') return shuffle([...sounds]);
+  return sounds;
+}
+
 const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
 
 const audio = new Audio();
@@ -461,7 +504,8 @@ function renderCard(sound) {
   return card;
 }
 
-function render(filter) {
+function render(filter = currentFilter) {
+  currentFilter = filter;
   const main = document.getElementById('main');
   main.innerHTML = '';
   for (const section of SECTIONS) {
@@ -482,7 +526,7 @@ function render(filter) {
     }
     const grid = document.createElement('div');
     grid.className = 'grid';
-    SOUNDS.filter(s => s.kind === section.kind).forEach(s => grid.appendChild(renderCard(s)));
+    ordered(SOUNDS.filter(s => s.kind === section.kind)).forEach(s => grid.appendChild(renderCard(s)));
     el.appendChild(grid);
     main.appendChild(el);
   }
@@ -513,6 +557,14 @@ fontSelect.addEventListener('change', () => {
   localStorage.setItem('thaiFont', name);
   document.documentElement.style.setProperty('--thai-font', `"${name}"`);
   loadAndMeasure();
+});
+
+const orderSelect = document.getElementById('order');
+orderSelect.value = currentOrder;
+orderSelect.addEventListener('change', () => {
+  currentOrder = orderSelect.value;
+  localStorage.setItem('order', currentOrder);
+  render();
 });
 
 const filters = document.getElementById('filters');
