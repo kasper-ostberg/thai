@@ -184,7 +184,8 @@
   body.no-hints .word,
   body.no-hints .meta > div,
   body.no-hints .final > div { display: none; }
-  body.no-hints .final.none { visibility: hidden; }
+  .final.none .play { visibility: hidden; cursor: default; }
+  body.no-hints .final.none .play { visibility: visible; }
   body.no-hints .meta,
   body.no-hints .final { justify-content: center; }
   .word {
@@ -440,7 +441,10 @@ function renderCard(sound) {
       </div>
       <button class="play small" aria-label="Play final sound of ${letter}">${PLAY_ICON}</button>
     </div>` : `
-    <div class="final none"><div class="label">Not used as final</div></div>`;
+    <div class="final none">
+      <div><div class="label">Not used as final</div></div>
+      <button class="play small" tabindex="-1" aria-hidden="true">${PLAY_ICON}</button>
+    </div>`;
   }
   card.innerHTML = `
     <div class="letter ${letter.length > 3 ? 'long-text' : ''}">${letterHtml}</div>
@@ -453,7 +457,7 @@ function renderCard(sound) {
       <button class="play" aria-label="Play ${letter}">${PLAY_ICON}</button>
     </div>${finalHtml}`;
   card.querySelector('.play:not(.small)').addEventListener('click', () => play(sound, card));
-  card.querySelector('.play.small')?.addEventListener('click', () => play(final, card, true));
+  if (final) card.querySelector('.play.small').addEventListener('click', () => play(final, card, true));
   return card;
 }
 
