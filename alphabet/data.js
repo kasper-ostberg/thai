@@ -721,6 +721,15 @@ const SOUNDS = [
  },
  {
   "kind": "special",
+  "letter": "เอย",
+  "word": "เลย",
+  "roman": "eeuy",
+  "ipa": "ɤːj",
+  "group": "Long",
+  "file": "vowels/glides/31-เอย-เลย.mp3"
+ },
+ {
+  "kind": "special",
   "letter": "อวย",
   "word": "สวย",
   "roman": "uay",

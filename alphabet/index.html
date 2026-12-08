@@ -76,17 +76,6 @@
     justify-content: space-between;
   }
   h1 { font-size: 18px; margin: 0; font-weight: 600; }
-  nav { display: flex; gap: 6px; flex-wrap: wrap; }
-  nav button {
-    border: 1px solid var(--line);
-    background: var(--card);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font: 500 13px Inter, sans-serif;
-    cursor: pointer;
-    color: var(--ink);
-  }
-  nav button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
   main { max-width: 1200px; margin: 0 auto; padding: 24px 32px 80px; }
   section { margin-top: 32px; }
   h2 {
@@ -249,6 +238,67 @@
   }
   .final .tag { font-family: var(--thai-font), "Noto Sans Thai", Inter, sans-serif; }
   .final.none .label { font-weight: 500; }
+  .forms {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  .forms .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .forms.none .label { font-weight: 500; }
+  .forms ul {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+  .forms li { display: flex; align-items: baseline; gap: 6px; }
+  .forms .form {
+    flex: none;
+    white-space: nowrap;
+    font-family: var(--thai-font), "Noto Sans Thai", sans-serif;
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  .forms .example {
+    font-family: Inter, var(--thai-font), "Noto Sans Thai", sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .forms .example b {
+    font-family: var(--thai-font), "Noto Sans Thai", sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .slot {
+    display: inline-block;
+    width: .5em;
+    height: .55em;
+    margin-left: .06em;
+    border-bottom: 2px solid #cfccc5;
+  }
+  body.no-hints .forms { display: none; }
+  .pill {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+  body.no-hints .pill { display: none; }
   .card.playing-final .play.small { animation: pulse 1s infinite; }
   .card.playing-final .play:not(.small) { animation: none; }
   .play svg { width: 14px; height: 14px; }
@@ -292,23 +342,15 @@
     .picker { flex: 1; min-width: 0; }
     .picker select { flex: 1; min-width: 0; }
     .picker > span { display: none; }
-    nav {
-      order: 3;
-      width: calc(100% + 32px);
-      margin: 0 -16px;
-      padding: 0 16px 2px;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    nav::-webkit-scrollbar { display: none; }
-    nav button { flex: none; }
     main { padding: 8px 12px 60px; }
     section { margin-top: 24px; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
     .card { padding: 12px 10px 10px; border-radius: 12px; }
     .letter { font-size: 44px; min-height: 58px; }
     .letter.long-text { font-size: 26px; }
+    .pill { top: 8px; right: 8px; padding: 0 6px; font-size: 9px; line-height: 15px; }
+    .has-pill .letter { margin-top: 12px; }
+    body.no-hints .has-pill .letter { margin-top: 6px; }
     .word { font-size: 14px; }
     .meta { margin-top: 10px; }
     .legend { gap: 10px; }
@@ -341,7 +383,6 @@
     <button class="toggle" id="hints" role="switch" aria-checked="true">
       <span class="switch"></span>Hints
     </button>
-    <nav id="filters"></nav>
   </div>
 </header>
 <main id="main"></main>
@@ -376,8 +417,34 @@ const FREQUENCY = [
   'อา', 'อะ', 'เอ', 'อิ', 'อี', 'อุ', 'ออ', 'โอ', 'แอ', 'อัว', 'เอีย', 'อู', 'อื', 'อึ', 'เออ', 'โอะ',
   'เอือ', 'เอะ', 'แอะ', 'เอาะ', 'เออะ', 'เอียะ', 'อัวะ', 'เอือะ',
   // Special
-  'ไอ', 'อำ', 'เอา', 'ใอ', 'อวย', 'อัย', 'อ็อย', 'เอ็ว',
+  'ไอ', 'อำ', 'เอา', 'เอย', 'ใอ', 'อวย', 'อัย', 'อ็อย', 'เอ็ว',
 ];
+// Other spellings of a vowel; "_" marks the slot for a final consonant.
+const OTHER_FORMS = {
+  'อะ': [{ form: 'อั_', note: 'with final', word: 'กับ' }],
+  'แอะ': [{ form: 'แอ็_', note: 'with final', word: 'แข็ง' }],
+  'เอะ': [{ form: 'เอ็_', note: 'with final', word: 'เก็บ' }],
+  'เอาะ': [{ form: 'อ็อ_', note: 'with final', word: 'ล็อก' }],
+  'ออ': [{ form: 'อร', note: 'final ร', word: 'พร' }],
+  'อื': [
+    { form: 'อือ', note: 'no final', word: 'มือ' },
+    { form: 'อื_', note: 'with final', word: 'คืน' },
+  ],
+  'โอะ': [{ form: 'อ_', note: 'vowel unwritten', word: 'ตก' }],
+  'เออ': [
+    { form: 'เอิ_', note: 'with final', word: 'เดิน' },
+    { form: 'เอย', note: 'final ย', word: 'เลย' },
+  ],
+  'อัว': [{ form: 'อว_', note: 'with final', word: 'นวด' }],
+  'ไอ': [
+    { form: 'ใอ', note: '20 words', word: 'ใจ' },
+    { form: 'อัย', note: 'loanwords', word: 'วัย' },
+    { form: 'ไอย', note: 'loanwords', word: 'ไทย' },
+  ],
+  'ใอ': [{ form: 'ไอ', note: 'usual form', word: 'ไม่' }],
+  'เอย': [{ form: 'เออ', note: 'no final', word: 'เจอ' }],
+  'อัย': [{ form: 'ไอ', note: 'usual form', word: 'ไม่' }],
+};
 const FREQUENCY_RANK = Object.fromEntries(FREQUENCY.map((letter, i) => [letter, i]));
 
 function shuffle(list) {
@@ -388,7 +455,6 @@ function shuffle(list) {
   return list;
 }
 
-let currentFilter = 'all';
 let currentOrder = ['alphabetical', 'frequency', 'random'].includes(localStorage.getItem('order'))
   ? localStorage.getItem('order') : 'alphabetical';
 
@@ -432,6 +498,31 @@ function placeholderHtml(letter) {
   </span>`;
 }
 
+// The non-syllabic glide in the IPA (a̯) marks the vowel as a diphthong.
+function isDiphthong(sound) {
+  return (sound.kind === 'vowel' || sound.kind === 'special') && sound.ipa.includes('\u032F');
+}
+
+function formHtml(form) {
+  return placeholderHtml(form).replace('_', '<span class="slot"></span>');
+}
+
+function renderForms(letter) {
+  const forms = OTHER_FORMS[letter];
+  if (!forms) return `
+    <div class="forms none"><div class="label">No other forms</div></div>`;
+  const items = forms.map(f => `
+      <li>
+        <span class="form">${formHtml(f.form)}</span>
+        <span class="example"><b>${f.word}</b> · ${f.note}</span>
+      </li>`).join('');
+  return `
+    <div class="forms">
+      <div class="label">Other forms</div>
+      <ul>${items}</ul>
+    </div>`;
+}
+
 function currentFont() {
   return localStorage.getItem('thaiFont') || 'Noto Sans Thai';
 }
@@ -466,7 +557,7 @@ loadAndMeasure();
 
 function renderCard(sound) {
   const card = document.createElement('div');
-  card.className = 'card';
+  card.className = isDiphthong(sound) ? 'card has-pill' : 'card';
   card.style.setProperty('--accent', ACCENT[sound.group] || 'var(--ink)');
   const letter = sound.letter;
   const isVowel = sound.kind === 'vowel' || sound.kind === 'special';
@@ -489,7 +580,8 @@ function renderCard(sound) {
       <button class="play small" tabindex="-1" aria-hidden="true">${PLAY_ICON}</button>
     </div>`;
   }
-  card.innerHTML = `
+  if (sound.kind === 'vowel' || sound.kind === 'special') finalHtml = renderForms(letter);
+  card.innerHTML = `${isDiphthong(sound) ? '<span class="pill">Diphthong</span>' : ''}
     <div class="letter ${letter.length > 3 ? 'long-text' : ''}">${letterHtml}</div>
     <div class="word">${sound.word}</div>
     <div class="meta">
@@ -504,12 +596,10 @@ function renderCard(sound) {
   return card;
 }
 
-function render(filter = currentFilter) {
-  currentFilter = filter;
+function render() {
   const main = document.getElementById('main');
   main.innerHTML = '';
   for (const section of SECTIONS) {
-    if (filter !== 'all' && filter !== section.kind) continue;
     const el = document.createElement('section');
     el.innerHTML = `<h2>${section.title}</h2>`;
     if (section.kind === 'consonant') {
@@ -567,19 +657,7 @@ orderSelect.addEventListener('change', () => {
   render();
 });
 
-const filters = document.getElementById('filters');
-[['all', 'All'], ...SECTIONS.map(s => [s.kind, s.title])].forEach(([key, label], i) => {
-  const btn = document.createElement('button');
-  btn.textContent = label;
-  if (i === 0) btn.classList.add('active');
-  btn.addEventListener('click', () => {
-    filters.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    render(key);
-  });
-  filters.appendChild(btn);
-});
-render('all');
+render();
 </script>
 </body>
 </html>
